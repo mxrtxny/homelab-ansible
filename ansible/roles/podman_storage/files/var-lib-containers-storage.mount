@@ -1,0 +1,15 @@
+[Unit]
+Description=Rootful Podman storage on NVMe
+Requires=mnt-nvme.mount
+After=mnt-nvme.mount
+Before=local-fs.target
+
+[Mount]
+What=/mnt/nvme/podman/storage
+Where=/var/lib/containers/storage
+Type=none
+Options=bind
+DirectoryMode=0700
+
+[Install]
+WantedBy=local-fs.target

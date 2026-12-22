@@ -14,6 +14,8 @@ all:
             - smb
             - hdd_spindown
             - sftp
+            # Use on a fresh install or after migrating the existing store.
+            - podman_storage
             - podman_network
             - gluetun
             - qbittorrent

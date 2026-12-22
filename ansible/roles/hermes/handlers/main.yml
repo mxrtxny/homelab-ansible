@@ -1,0 +1,5 @@
+---
+- name: Restart hermes
+  ansible.builtin.systemd:
+    name: hermes
+    state: restarted

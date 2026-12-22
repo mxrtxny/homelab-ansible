@@ -1,0 +1,55 @@
+---
+# Bind the NVMe store at Podman's original path to preserve absolute paths in its database.
+- name: Check that the NVMe filesystem is mounted
+  ansible.builtin.command: mountpoint -q /mnt/nvme
+  changed_when: false
+  check_mode: false
+
+- name: Check for an existing Podman store before mounting
+  ansible.builtin.shell: |
+    set -eu
+    store=/var/lib/containers/storage
+    if mountpoint -q "$store"; then
+      test "$store" -ef /mnt/nvme/podman/storage
+    elif [ -d "$store" ] && [ -n "$(ls -A "$store")" ]; then
+      echo "Migrate the existing Podman store offline before enabling podman_storage." >&2
+      exit 1
+    fi
+  changed_when: false
+  check_mode: false
+
+- name: Create private Podman storage directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: '0700'
+  loop:
+    - /mnt/nvme/podman
+    - /mnt/nvme/podman/storage
+
+- name: Install Podman storage mount
+  ansible.builtin.copy:
+    src: var-lib-containers-storage.mount
+    dest: /etc/systemd/system/var-lib-containers-storage.mount
+    mode: '0644'
+
+- name: Create Quadlet drop-in directories
+  ansible.builtin.file:
+    path: "/etc/containers/systemd/{{ item }}.d"
+    state: directory
+    mode: '0755'
+  loop: [container, network]
+
+- name: Make Quadlets wait for Podman storage
+  ansible.builtin.copy:
+    src: 10-storage.conf
+    dest: "/etc/containers/systemd/{{ item }}.d/10-storage.conf"
+    mode: '0644'
+  loop: [container, network]
+
+- name: Mount Podman storage at boot and now
+  ansible.builtin.systemd:
+    name: var-lib-containers-storage.mount
+    daemon_reload: true
+    enabled: true
+    state: started

@@ -74,6 +74,8 @@ service_ports:
   sonarr: 8989
   seerr: 5055
   immich: 2283
+  hermes_api: 8642
+  hermes_other: 8742
 
 # Prowlarr indexers to provision.
 prowlarr_min_seeders: 10

@@ -47,3 +47,18 @@ cp group_vars/all/main.yml.example group_vars/all/main.yml
 ```bash
 ansible-playbook main.yml
 ```
+
+## Podman storage
+
+The `podman_storage` role bind-mounts `/mnt/nvme/podman/storage` at
+`/var/lib/containers/storage`. Run it after mounting the NVMe and before
+`podman_network`. System Quadlets wait for the mount, and rootless Podman
+keeps its own storage under the user's home directory.
+
+On an existing host, the role stops if it would hide a populated store.
+Stop rootful containers and migrate the store offline before enabling the
+role. Preserve numeric ownership, hard links, ACLs and extended attributes.
+Keep the original copy until you have verified the mount and running services.
+
+Check the backing filesystem with `findmnt -T /var/lib/containers/storage`.
+Podman still reports its original storage path after migration.

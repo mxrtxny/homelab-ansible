@@ -1,0 +1,25 @@
+[Unit]
+Description=Hermes - AI Assistant
+RequiresMountsFor=/mnt/nvme/services/hermes
+
+[Container]
+# Image
+Image=docker.io/nousresearch/hermes-agent:main
+ContainerName=hermes
+Exec=gateway run
+
+# Networking
+Network=hermes.network
+PublishPort={{ service_ports.hermes_api }}:8642
+PublishPort={{ service_ports.hermes_other }}:8742
+
+# Storage
+Volume=/mnt/nvme/services/hermes/data:/opt/data
+
+[Service]
+Restart=always
+RestartSec=5
+TimeoutStartSec=900
+
+[Install]
+WantedBy=multi-user.target default.target
